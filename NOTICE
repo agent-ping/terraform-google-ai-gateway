@@ -1,0 +1,19 @@
+terraform-google-ai-gateway
+Copyright 2026 Agent Ping
+
+This product is Terraform configuration and documentation licensed under the
+Apache License, Version 2.0.
+
+It deploys, but does not include or redistribute, third-party software:
+
+  LiteLLM (https://github.com/BerriAI/litellm)
+    The container image is pulled from the upstream registry at deploy time.
+    The repository is MIT licensed except for its enterprise directory, which
+    has separate commercial terms. This project uses no code from that
+    directory and does not bypass any licence check.
+
+It configures Google Cloud services (Cloud Run, Cloud SQL, Model Armor,
+Vertex AI and others) that are billed and governed by Google's terms.
+
+LiteLLM, Google Cloud and other names are trademarks of their owners. Their
+use here describes compatibility only and implies no endorsement.

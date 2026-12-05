@@ -1,0 +1,67 @@
+name: Live acceptance tests
+
+# Creates billable Google Cloud resources. Manual only, and it refuses to run
+# until a maintainer has configured a sandbox: a dedicated project with a
+# budget, a workload identity federation provider and a deployer service
+# account. No long-lived keys are used. This workflow has never been run.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "deploy to sandbox" to confirm billable resources may be created'
+        required: true
+      model_id:
+        description: Vertex AI model ID available in the sandbox project
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: live-sandbox
+  cancel-in-progress: false
+
+jobs:
+  minimal:
+    name: Minimal profile in the sandbox
+    if: github.event.inputs.confirm == 'deploy to sandbox' && vars.SANDBOX_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    environment: sandbox
+    timeout-minutes: 90
+    env:
+      TF_VAR_project_id: ${{ vars.SANDBOX_PROJECT_ID }}
+      TF_VAR_region: ${{ vars.SANDBOX_REGION }}
+      TF_VAR_model_id: ${{ github.event.inputs.model_id }}
+      TF_IN_AUTOMATION: "true"
+    defaults:
+      run:
+        working-directory: examples/minimal
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Authenticate with workload identity federation
+        run: |
+          echo "Configure google-github-actions/auth (pinned by commit) with" \
+               "vars.SANDBOX_WIF_PROVIDER and vars.SANDBOX_DEPLOYER_SA before enabling this workflow."
+          exit 1
+        working-directory: .
+      - name: Init
+        run: terraform init -input=false -backend-config="bucket=${{ vars.SANDBOX_STATE_BUCKET }}" -backend-config="prefix=ci/${{ github.run_id }}"
+      - name: Plan
+        run: terraform plan -input=false -out=tfplan
+      - name: Apply (A01)
+        run: terraform apply -input=false tfplan
+      - name: Repeat plan shows no changes (A02)
+        run: terraform plan -input=false -detailed-exitcode
+      - name: Smoke and guardrail tests (A03, A05, A07, A08, A11, A12)
+        run: |
+          echo "Issue a virtual key as described in docs/operations.md, then run" \
+               "tests/integration/smoke.sh and tests/security/guardrails.sh."
+          exit 1
+      - name: Destroy (A19)
+        if: always()
+        run: terraform destroy -input=false -auto-approve

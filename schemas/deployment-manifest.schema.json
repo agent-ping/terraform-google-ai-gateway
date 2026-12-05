@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agent-ping/terraform-google-ai-gateway/schemas/deployment-manifest.schema.json",
+  "title": "AI gateway deployment manifest",
+  "description": "Machine-readable release metadata for terraform-google-ai-gateway. Describes the module, never a customer deployment: it must not contain project IDs, credentials, private URLs or state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "module", "terraform", "providers", "image", "gateway", "editions", "profiles", "required_apis", "inputs", "outputs", "capabilities", "security_defaults", "commands", "docs", "known_blockers"],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["1"] },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "release_status", "registry_address", "license"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$" },
+        "release_status": { "type": "string", "enum": ["unreleased", "preview", "released"] },
+        "registry_address": { "type": "string" },
+        "license": { "type": "string" }
+      }
+    },
+    "terraform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_version", "tested_version"],
+      "properties": {
+        "required_version": { "type": "string" },
+        "tested_version": { "type": "string" }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "source", "version"],
+        "properties": {
+          "name": { "type": "string" },
+          "source": { "type": "string" },
+          "version": { "type": "string" },
+          "tested_version": { "type": "string" }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag", "digest"],
+      "properties": {
+        "repository": { "type": "string" },
+        "tag": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "signature_verified": { "type": "boolean" }
+      }
+    },
+    "gateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation"],
+      "properties": {
+        "implementation": { "type": "string", "enum": ["litellm"] }
+      }
+    },
+    "editions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "license_prerequisite"],
+        "properties": {
+          "id": { "type": "string", "enum": ["oss", "enterprise"] },
+          "status": { "$ref": "#/$defs/status" },
+          "license_prerequisite": { "type": "string" }
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "example", "summary"],
+        "properties": {
+          "id": { "type": "string", "enum": ["minimal", "production"] },
+          "status": { "$ref": "#/$defs/status" },
+          "example": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    },
+    "required_apis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["always", "conditional"],
+      "properties": {
+        "always": { "type": "array", "items": { "type": "string" } },
+        "conditional": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["api", "when"],
+            "properties": {
+              "api": { "type": "string" },
+              "when": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "required", "secret_reference"],
+        "properties": {
+          "name": { "type": "string" },
+          "required": { "type": "boolean" },
+          "secret_reference": { "type": "boolean", "description": "True when the input carries IDs of Secret Manager secrets. No input accepts a secret value." },
+          "secret_reference_fields": { "type": "array", "items": { "type": "string" } },
+          "reuse_fields": { "type": "array", "items": { "type": "string" }, "description": "Fields that point the module at existing customer resources instead of creating them." }
+        }
+      }
+    },
+    "outputs": { "type": "array", "items": { "type": "string" } },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "$ref": "#/$defs/status" },
+          "edition": { "type": "string", "enum": ["oss", "enterprise", "any"] },
+          "summary": { "type": "string" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "security_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guardrails_enabled", "enforcement", "failure_mode", "streaming", "pii", "payload_logging", "external_telemetry"],
+      "properties": {
+        "guardrails_enabled": { "type": "boolean" },
+        "enforcement": { "type": "string" },
+        "failure_mode": { "type": "string" },
+        "streaming": { "type": "string" },
+        "pii": { "type": "string" },
+        "payload_logging": { "type": "boolean" },
+        "external_telemetry": { "type": "boolean" }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["working_directories", "read_only", "mutating_requires_approval"],
+      "properties": {
+        "working_directories": { "type": "array", "items": { "type": "string" } },
+        "read_only": { "type": "array", "items": { "type": "string" } },
+        "mutating_requires_approval": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "cost_assumptions": { "type": "string" },
+    "known_blockers": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "status": { "type": "string", "enum": ["verified", "preview", "unsupported", "planned"] }
+  }
+}

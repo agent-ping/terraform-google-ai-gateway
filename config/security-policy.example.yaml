@@ -1,0 +1,22 @@
+# Example only: the guardrail section this module renders into config.yaml for
+#   security = { pii = "redact" }
+# It is shown so reviewers can see exactly what LiteLLM is told to enforce.
+# The module generates the real file; this one is never deployed.
+guardrails:
+  - guardrail_name: gateway-policy
+    litellm_params:
+      guardrail: gateway_policy.GatewayPolicy
+      mode: pre_call
+      default_on: true
+  - guardrail_name: model-armor
+    litellm_params:
+      guardrail: model_armor
+      mode: [pre_call, post_call]
+      template_id: <created-or-existing-template-id>
+      project_id: <project-id>
+      location: <region>
+      default_on: true
+      fail_on_error: true
+      mask_request_content: true
+      mask_response_content: true
+      sanitize_error_detail: true

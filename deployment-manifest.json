@@ -1,0 +1,387 @@
+{
+  "schema_version": "1",
+  "module": {
+    "name": "terraform-google-ai-gateway",
+    "version": "0.1.0",
+    "release_status": "unreleased",
+    "registry_address": "agent-ping/ai-gateway/google",
+    "license": "Apache-2.0"
+  },
+  "terraform": {
+    "required_version": ">= 1.11.0",
+    "tested_version": "1.17.3"
+  },
+  "providers": [
+    {
+      "name": "google",
+      "source": "hashicorp/google",
+      "version": ">= 8.0.0, < 9.0.0",
+      "tested_version": "8.12.0"
+    },
+    {
+      "name": "random",
+      "source": "hashicorp/random",
+      "version": ">= 3.7.0, < 4.0.0",
+      "tested_version": "3.9.1"
+    }
+  ],
+  "image": {
+    "repository": "ghcr.io/berriai/litellm",
+    "tag": "v1.112.2",
+    "digest": "sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
+    "signature_verified": true
+  },
+  "gateway": {
+    "implementation": "litellm"
+  },
+  "editions": [
+    {
+      "id": "oss",
+      "status": "preview",
+      "license_prerequisite": "None."
+    },
+    {
+      "id": "enterprise",
+      "status": "preview",
+      "license_prerequisite": "A LiteLLM Enterprise licence bought from the LiteLLM vendor, stored in a Secret Manager secret you create. Not supplied by this project and not tested with it."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "minimal",
+      "status": "preview",
+      "example": "examples/minimal",
+      "summary": "Evaluation: scale-to-zero Cloud Run on its own URL, smallest Cloud SQL, Model Armor. No load balancer, path allowlist or Cloud Armor."
+    },
+    {
+      "id": "production",
+      "status": "preview",
+      "example": "examples/production",
+      "summary": "Single region: warm Cloud Run behind a global HTTPS load balancer with Cloud Armor, protected Cloud SQL, Model Armor, alerts."
+    }
+  ],
+  "required_apis": {
+    "always": [
+      "aiplatform.googleapis.com",
+      "iam.googleapis.com",
+      "logging.googleapis.com",
+      "monitoring.googleapis.com",
+      "run.googleapis.com",
+      "secretmanager.googleapis.com",
+      "storage.googleapis.com"
+    ],
+    "conditional": [
+      {
+        "api": "modelarmor.googleapis.com",
+        "when": "security.enabled (default)"
+      },
+      {
+        "api": "dlp.googleapis.com",
+        "when": "security.pii = \"redact\""
+      },
+      {
+        "api": "compute.googleapis.com",
+        "when": "a VPC or the load balancer is used (every case except stateless minimal)"
+      },
+      {
+        "api": "sqladmin.googleapis.com",
+        "when": "the module manages the database (default)"
+      },
+      {
+        "api": "servicenetworking.googleapis.com",
+        "when": "the module manages the database (default)"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "name": "agentping",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "edition",
+      "required": false,
+      "secret_reference": true,
+      "secret_reference_fields": [
+        "license_secret"
+      ]
+    },
+    {
+      "name": "enable_apis",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "encryption",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "models",
+      "required": true,
+      "secret_reference": true,
+      "secret_reference_fields": [
+        "api_key_secret"
+      ]
+    },
+    {
+      "name": "name",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "networking",
+      "required": false,
+      "secret_reference": false,
+      "reuse_fields": [
+        "network",
+        "subnetwork",
+        "create_private_services_access"
+      ]
+    },
+    {
+      "name": "observability",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "persistence",
+      "required": false,
+      "secret_reference": true,
+      "secret_reference_fields": [
+        "existing_database_url_secret",
+        "master_key_secret",
+        "salt_key_secret"
+      ],
+      "reuse_fields": [
+        "existing_database_url_secret",
+        "master_key_secret",
+        "salt_key_secret"
+      ]
+    },
+    {
+      "name": "profile",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "project_id",
+      "required": true,
+      "secret_reference": false
+    },
+    {
+      "name": "region",
+      "required": true,
+      "secret_reference": false
+    },
+    {
+      "name": "runtime",
+      "required": false,
+      "secret_reference": false
+    },
+    {
+      "name": "security",
+      "required": false,
+      "secret_reference": false,
+      "reuse_fields": [
+        "existing_template_id"
+      ]
+    }
+  ],
+  "outputs": [
+    "admin_url",
+    "alert_policy_ids",
+    "dashboard_id",
+    "database_instance",
+    "database_password_secret_id",
+    "deployment_id",
+    "enabled_integrations",
+    "gateway_url",
+    "guardrail_coverage",
+    "health_url",
+    "image",
+    "load_balancer_ip",
+    "master_key_secret_id",
+    "migration_command",
+    "migration_job_name",
+    "model_armor_template_id",
+    "openai_base_url",
+    "rendered_litellm_config",
+    "salt_key_secret_id",
+    "service_account_email",
+    "service_name"
+  ],
+  "capabilities": [
+    {
+      "id": "chat_completions_non_streaming",
+      "status": "preview",
+      "edition": "any",
+      "summary": "/v1/chat/completions without streaming, Vertex AI models.",
+      "evidence": "tests/STATUS.md#a03"
+    },
+    {
+      "id": "model_catalogue",
+      "status": "preview",
+      "edition": "any",
+      "summary": "/v1/models.",
+      "evidence": "tests/STATUS.md#a03"
+    },
+    {
+      "id": "input_guardrail_model_armor",
+      "status": "preview",
+      "edition": "oss",
+      "summary": "Prompt inspection before inference, fail closed.",
+      "evidence": "tests/STATUS.md#a07"
+    },
+    {
+      "id": "output_guardrail_model_armor",
+      "status": "preview",
+      "edition": "oss",
+      "summary": "Response inspection before release, fail closed.",
+      "evidence": "tests/STATUS.md#a09"
+    },
+    {
+      "id": "pii_block",
+      "status": "preview",
+      "edition": "oss",
+      "summary": "Requests and responses with sensitive data findings are blocked.",
+      "evidence": "tests/STATUS.md#a08"
+    },
+    {
+      "id": "pii_redact",
+      "status": "preview",
+      "edition": "oss",
+      "summary": "Sensitive data replaced through Sensitive Data Protection templates.",
+      "evidence": "tests/STATUS.md#a08"
+    },
+    {
+      "id": "ingress_path_allowlist",
+      "status": "preview",
+      "edition": "any",
+      "summary": "Production only: Cloud Armor denies every path except the supported inference endpoints.",
+      "evidence": "tests/terraform/ingress.tftest.hcl"
+    },
+    {
+      "id": "virtual_keys_budgets_teams",
+      "status": "preview",
+      "edition": "oss",
+      "summary": "Upstream LiteLLM key, budget and team management with the managed database.",
+      "evidence": "tests/STATUS.md#a06"
+    },
+    {
+      "id": "admin_ui",
+      "status": "preview",
+      "edition": "any",
+      "summary": "Upstream LiteLLM UI; in production only on a separate source-restricted host.",
+      "evidence": "tests/STATUS.md#a06"
+    },
+    {
+      "id": "streaming",
+      "status": "unsupported",
+      "edition": "any",
+      "summary": "stream=true is rejected by the gateway policy hook."
+    },
+    {
+      "id": "audit_only_enforcement",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Non-blocking guardrail mode."
+    },
+    {
+      "id": "embeddings",
+      "status": "planned",
+      "edition": "any",
+      "summary": "/v1/embeddings with per-item input inspection. Required before 1.0."
+    },
+    {
+      "id": "external_providers",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Non-Vertex model providers with secret-referenced credentials."
+    },
+    {
+      "id": "fallbacks",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Explicit, bounded provider fallbacks."
+    },
+    {
+      "id": "redis",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Memorystore for distributed rate limits and caching."
+    },
+    {
+      "id": "private_ingress",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Internal load balancer."
+    },
+    {
+      "id": "responses_api_tools_mcp",
+      "status": "unsupported",
+      "edition": "any",
+      "summary": "Blocked at the load balancer in production; not covered by guardrail tests."
+    },
+    {
+      "id": "agentping_export",
+      "status": "planned",
+      "edition": "any",
+      "summary": "Optional metadata-only telemetry export. Off and not implemented."
+    }
+  ],
+  "security_defaults": {
+    "guardrails_enabled": true,
+    "enforcement": "block",
+    "failure_mode": "closed",
+    "streaming": "deny",
+    "pii": "block",
+    "payload_logging": false,
+    "external_telemetry": false
+  },
+  "commands": {
+    "working_directories": [
+      "examples/minimal",
+      "examples/production"
+    ],
+    "read_only": [
+      "terraform init -backend-config=\"bucket=<state-bucket>\" -backend-config=\"prefix=<prefix>\"",
+      "terraform validate",
+      "terraform plan -out=tfplan",
+      "terraform show tfplan",
+      "terraform output"
+    ],
+    "mutating_requires_approval": [
+      "terraform apply tfplan",
+      "terraform destroy",
+      "gcloud run jobs execute <migration-job> --wait"
+    ]
+  },
+  "docs": {
+    "agent_entry_point": "AGENTS.md",
+    "runbook": "docs/agent-deployment.md",
+    "permissions": "docs/permissions.md",
+    "architecture": "docs/architecture.md",
+    "security": "docs/security.md",
+    "costs": "docs/costs.md",
+    "feature_matrix": "docs/feature-matrix.md",
+    "compatibility": "docs/compatibility.md",
+    "operations": "docs/operations.md",
+    "upgrades": "docs/upgrades.md",
+    "reference": "docs/reference.md",
+    "test_status": "tests/STATUS.md",
+    "agent_prompt": "docs/agent-prompt.md"
+  },
+  "cost_assumptions": "docs/costs.md gives list-price estimates for us-central1 read on 2026-12-05, excluding model inference and free tiers. They are not measured bills.",
+  "known_blockers": [
+    "Each profile has been deployed and live-tested once in a sandbox on 2026-12-05, with synthetic traffic and no load. Redaction, upgrade and restore, load and CI are untested, so every capability stays preview.",
+    "The module may not yet be listed on the Terraform Registry; until it is, use a Git reference pinned to a tag.",
+    "Cost figures are list-price estimates for one region; no workload has been measured."
+  ]
+}

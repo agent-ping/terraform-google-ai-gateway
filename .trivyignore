@@ -1,0 +1,9 @@
+# GCP-0066: the config bucket holds only the rendered, non-secret LiteLLM
+# config and the policy hook. Google-managed encryption is the default;
+# encryption.kms_key_name switches it to a customer-managed key.
+GCP-0066
+
+# GCP-0077: the config bucket has no usage-log bucket. It holds two small
+# non-secret files written only by Terraform; object reads and writes are
+# covered by Cloud Audit Logs data access logging if the project enables it.
+GCP-0077

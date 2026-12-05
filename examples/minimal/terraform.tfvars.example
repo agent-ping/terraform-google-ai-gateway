@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars and replace every <placeholder>.
+# This file holds no secrets; the module generates credentials directly into
+# Secret Manager.
+
+project_id = "<your-project-id>"
+region     = "<region-with-model-armor-and-your-model>" # for example europe-west2
+model_id   = "<vertex-ai-model-id>"
+
+# Uncomment if the model is not served from your region. Some newer models are
+# only on "global", which means prompts may be processed outside the region.
+# model_location = "global"
+
+labels = {
+  owner       = "<team>"
+  environment = "sandbox"
+}

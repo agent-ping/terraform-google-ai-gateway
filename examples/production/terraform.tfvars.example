@@ -1,0 +1,41 @@
+# Copy to terraform.tfvars and replace every <placeholder>.
+# This file holds no secrets; the module generates credentials directly into
+# Secret Manager.
+
+project_id = "<your-project-id>"
+region     = "<region-with-model-armor-and-your-model>" # for example europe-west2
+model_id   = "<vertex-ai-model-id>"
+
+# Uncomment if the model is not served from your region. Some newer models are
+# only on "global", which means prompts may be processed outside the region.
+# model_location = "global"
+
+domain = "<gateway.your-domain.example>"
+
+# Optional: expose the admin UI and management API on their own host, limited
+# to your office or VPN ranges. Leave both out to keep them unreachable.
+# admin_domain        = "<gateway-admin.your-domain.example>"
+# admin_source_ranges = ["<203.0.113.0/24>"]
+
+# Optional: also require a Google sign-in on the admin host (Identity-Aware Proxy).
+# admin_iap_members = ["group:<platform-admins@your-domain.example>"]
+
+# Optional: limit who may call the inference API.
+# allowed_source_ranges = ["<198.51.100.0/24>"]
+
+# Optional: block outbound internet access from the gateway. See docs/security.md.
+# restrict_egress = true
+
+# Optional: reuse a VPC you already own instead of creating one.
+# existing_network = {
+#   network                 = "projects/<your-project-id>/global/networks/<network>"
+#   subnetwork              = "projects/<your-project-id>/regions/<region>/subnetworks/<subnetwork>"
+#   private_services_access = false # true if the VPC does not yet peer with Google services
+# }
+
+# notification_channels = ["projects/<your-project-id>/notificationChannels/<id>"]
+
+labels = {
+  owner       = "<team>"
+  environment = "production"
+}
